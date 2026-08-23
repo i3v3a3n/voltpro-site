@@ -4,106 +4,38 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-   // ==============================
-// VOLTPRO VISITOR TRACKER
-// ==============================
+    // ==============================
+    // VOLTPRO VISITOR TRACKER
+    // ==============================
 
-try {
+    try {
+        const trackerUrl =
+            "https://voltpro-tracker.voltpro-contacts.workers.dev/";
 
-    const trackerUrl =
-        "https://voltpro-tracker.voltpro-contacts.workers.dev/";
+        const gclid =
+            new URLSearchParams(window.location.search).get("gclid");
 
-    const gclid =
-        new URLSearchParams(
-            window.location.search
-        ).get("gclid");
+        // Само едно отчитане за една браузърна сесия
+        if (!sessionStorage.getItem("voltpro_tracked")) {
 
+            const url = new URL(trackerUrl);
 
-    /*
-     * Всеки прозорец получава собствен ID.
-     *
-     * window.name се запазва при Refresh
-     * на същия прозорец.
-     */
+            if (gclid) {
+                url.searchParams.set("gclid", gclid);
+            }
 
-    if (!window.name) {
-
-        window.name =
-            "voltpro_" +
-            Date.now() +
-            "_" +
-            Math.random()
-                .toString(36)
-                .substring(2);
-
-    }
-
-
-    /*
-     * sessionStorage пази информацията
-     * за конкретния прозорец.
-     */
-
-    const trackerKey =
-        "voltpro_tracked_" +
-        window.name;
-
-
-    /*
-     * Ако този прозорец вече е отчел
-     * посещението си, нищо не правим.
-     */
-
-    if (
-        !sessionStorage.getItem(
-            trackerKey
-        )
-    ) {
-
-        const url =
-            new URL(
-                trackerUrl
-            );
-
-
-        if (gclid) {
-
-            url.searchParams.set(
-                "gclid",
-                gclid
-            );
-
-        }
-
-
-        fetch(
-            url.toString(),
-            {
+            fetch(url.toString(), {
                 method: "GET",
                 mode: "cors",
                 keepalive: true
-            }
-        )
-        .catch(() => {});
+            }).catch(() => {});
 
+            sessionStorage.setItem("voltpro_tracked", "1");
+        }
 
-        /*
-         * Маркираме прозореца веднага.
-         */
-
-        sessionStorage.setItem(
-            trackerKey,
-            "1"
-        );
-
+    } catch (e) {
+        // Tracker-ът не трябва да пречи на сайта
     }
-
-
-} catch (e) {
-
-    // Tracker-ът не трябва да пречи на сайта
-
-}
 
     // ==============================
     // CALL BUTTON
